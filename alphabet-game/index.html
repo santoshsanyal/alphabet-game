@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fun Alphabet Ordering Game!</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="game-container">
+        <h1>🎈 Alphabet Order Challenge! 🎈</h1>
+        <p class="instructions">Tap or press the letters in alphabetical order (A → Z). Works with touch and keyboard.</p>
+        
+        <div class="score-board">
+            <span>Level <strong id="level">1</strong></span>
+            <span>Left <strong id="letters-left">5</strong></span>
+            <span>Streak <strong id="streak">0</strong></span>
+            <span>Time <strong id="timer">0s</strong></span>
+        </div>
+
+        <div class="target-panel" aria-live="polite">
+            <span class="target-label">Find next</span>
+            <strong id="next-letter">A</strong>
+            <div id="progress-track" class="progress-track"></div>
+        </div>
+
+        <div id="letters-container" class="letters-grid"></div>
+
+        <div id="feedback" class="feedback" aria-live="polite">Ready?</div>
+
+        <div class="control-row">
+            <button id="hint-btn" class="tool-btn" type="button">Hint</button>
+            <button id="sound-btn" class="tool-btn" type="button" aria-pressed="true">Sound On</button>
+            <button id="shuffle-btn" class="tool-btn" type="button">Shuffle</button>
+        </div>
+
+        <div id="win-message" class="win-screen hidden">
+            <h2>🎉 Star Job! 🎉</h2>
+            <p id="round-summary">You sorted them perfectly!</p>
+            <button id="next-round-btn">Next Round</button>
+            <button id="play-again-btn" class="secondary-btn">Start Over</button>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
