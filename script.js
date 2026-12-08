@@ -115,7 +115,8 @@ const state = {
     startedAt: null,
     finishedAt: null,
     playing: false,
-    autoHints: 0
+    autoHints: 0,
+    lastPopped: null
 };
 
 let soundEnabled = store.get('sound', true) !== false;
@@ -204,9 +205,10 @@ function wordFor(letter) {
     return LETTER_WORDS[letter] || { word: letter, emoji: '🎈' };
 }
 
+// Big & Small keeps the capital so the word card doesn't give away the small letter.
 function shownWord(letter) {
     const { word } = wordFor(letter);
-    return state.mode === 'lower' || state.mode === 'match' ? word.toLowerCase() : word;
+    return state.mode === 'lower' ? word.toLowerCase() : word;
 }
 
 // Speech engines often read a lone "A" inside a sentence as "uh".
@@ -476,6 +478,7 @@ function startRound() {
         startedAt: null,
         finishedAt: null,
         autoHints: 0,
+        lastPopped: null,
         playing: true,
         colors: new Map()
     });
@@ -541,12 +544,14 @@ function popBalloon(button) {
 }
 
 function popFree(button, letter) {
+    floatPicture(button, letter);
     popBalloon(button);
     state.popped++;
-    showWordCard(letter);
+    state.lastPopped = letter;
     setFeedback(`${letter} is for ${shownWord(letter)}!`);
     speak([letter, wordFor(letter).word]);
     updateStats();
+    restartAnimation(nextLetter, 'bump');
 
     if (activeBalloons().length === 0) {
         later(() => {
@@ -560,12 +565,12 @@ function popFree(button, letter) {
 
 function correctPop(button, letter) {
     const info = profile();
+    floatPicture(button, letter);
     popBalloon(button);
     state.expectedIndex++;
     state.streak++;
     state.autoHints = 0;
 
-    showWordCard(letter);
     setFeedback(`${balloonText(letter)} is for ${shownWord(letter)}!`);
     updateStats();
     renderProgress();
@@ -722,10 +727,18 @@ function updateStats() {
     poppedCount.textContent = state.popped;
     streakCount.textContent = state.streak;
 
+    // The word card always belongs to the letter in the bubble beside it.
     if (free) {
-        targetLabel.textContent = 'Pop any balloon!';
-        nextLetter.textContent = '🎈';
-        nextLetter.removeAttribute('aria-label');
+        const last = state.lastPopped;
+        targetLabel.textContent = last ? 'You popped' : 'Pop any balloon!';
+        nextLetter.textContent = last ? balloonText(last) : '🎈';
+        if (last) {
+            nextLetter.setAttribute('aria-label', `You popped ${balloonText(last)}`);
+            showWordCard(last);
+        } else {
+            nextLetter.removeAttribute('aria-label');
+            resetWordCard();
+        }
         return;
     }
 
@@ -733,6 +746,11 @@ function updateStats() {
     targetLabel.textContent = state.mode === 'match' ? 'Find small' : 'Find';
     nextLetter.textContent = next ? targetText(next) : '✓';
     nextLetter.setAttribute('aria-label', next ? `Next letter ${targetText(next)}` : 'All done');
+    if (next) {
+        showWordCard(next);
+    } else {
+        resetWordCard();
+    }
 }
 
 function renderProgress() {
@@ -775,6 +793,8 @@ function renderProgress() {
 }
 
 function showWordCard(letter) {
+    if (wordCard.dataset.letter === letter && !wordCard.classList.contains('is-empty')) return;
+    wordCard.dataset.letter = letter;
     const word = shownWord(letter);
     wordEmoji.textContent = wordFor(letter).emoji;
     wordText.textContent = '';
@@ -787,6 +807,7 @@ function showWordCard(letter) {
 }
 
 function resetWordCard() {
+    delete wordCard.dataset.letter;
     wordEmoji.textContent = '';
     wordText.textContent = '';
     wordCard.classList.add('is-empty');
@@ -872,6 +893,22 @@ function popBurst(button) {
         game.appendChild(bit);
         bit.addEventListener('animationend', () => bit.remove(), { once: true });
     }
+}
+
+// The popped letter's picture floats up out of its balloon.
+function floatPicture(button, letter) {
+    if (prefersReducedMotion()) return;
+    const gameBox = gameEl.getBoundingClientRect();
+    const buttonBox = button.getBoundingClientRect();
+    const picture = document.createElement('span');
+
+    picture.className = 'pop-picture';
+    picture.setAttribute('aria-hidden', 'true');
+    picture.textContent = wordFor(letter).emoji;
+    picture.style.left = `${buttonBox.left + buttonBox.width / 2 - gameBox.left}px`;
+    picture.style.top = `${buttonBox.top + buttonBox.height / 2 - gameBox.top}px`;
+    gameEl.appendChild(picture);
+    picture.addEventListener('animationend', () => picture.remove(), { once: true });
 }
 
 function sparkle(button) {
