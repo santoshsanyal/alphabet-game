@@ -4,45 +4,83 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Alphabet Balloon Pop!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-age="learner">
 
-    <main class="game-container">
-        <h1>Alphabet Balloon Pop!</h1>
-        <p class="instructions">Pop the alphabet balloons in order from A to Z.</p>
-        
+    <section id="start-screen" class="overlay start-screen" aria-labelledby="start-title">
+        <div class="start-card">
+            <div class="title-balloons" aria-hidden="true">
+                <span>A</span><span>B</span><span>C</span>
+            </div>
+            <h1 id="start-title">Alphabet Balloon Pop!</h1>
+
+            <h2 class="picker-title">Who's playing?</h2>
+            <div id="age-picker" class="age-picker" role="group" aria-label="Who's playing"></div>
+
+            <h2 class="picker-title">Pick a game</h2>
+            <div id="mode-picker" class="mode-picker" role="group" aria-label="Pick a game"></div>
+
+            <div class="start-actions">
+                <button id="play-btn" class="big-btn" type="button">Play</button>
+                <button id="start-sound-btn" class="tool-btn sound-toggle" type="button" aria-pressed="true">🔊 Sound on</button>
+            </div>
+        </div>
+    </section>
+
+    <main id="game" class="game-container">
+        <h1 class="game-title">Alphabet Balloon Pop!</h1>
+        <p id="instructions" class="instructions">Pop the balloons in alphabet order.</p>
+
         <div class="score-board">
-            <span>Level <strong id="level">1</strong></span>
-            <span>Left <strong id="letters-left">5</strong></span>
-            <span>Streak <strong id="streak">0</strong></span>
-            <span>Time <strong id="timer">0s</strong></span>
+            <span id="stat-level">Level <strong id="level">1</strong></span>
+            <span id="stat-left">Left <strong id="letters-left">0</strong></span>
+            <span id="stat-popped" hidden>Popped <strong id="popped-count">0</strong></span>
+            <span id="stat-streak">Streak <strong id="streak">0</strong></span>
+            <span id="stat-time">Time <strong id="timer">0s</strong></span>
         </div>
 
-        <div class="target-panel" aria-live="polite">
-            <span class="target-label">Find next</span>
-            <strong id="next-letter">A</strong>
+        <div class="target-panel">
+            <span id="target-label" class="target-label">Find</span>
+            <strong id="next-letter" class="next-letter" aria-live="polite">A</strong>
+            <div id="word-card" class="word-card is-empty">
+                <span id="word-emoji" class="word-emoji" aria-hidden="true"></span>
+                <span id="word-text" class="word-text"></span>
+            </div>
             <div id="progress-track" class="progress-track"></div>
         </div>
 
         <div id="letters-container" class="letters-grid" aria-label="Alphabet balloon board"></div>
 
-        <div id="feedback" class="feedback" aria-live="polite">Ready?</div>
+        <div id="feedback" class="feedback" aria-live="polite"></div>
 
         <div class="control-row">
-            <button id="hint-btn" class="tool-btn" type="button">Hint</button>
-            <button id="sound-btn" class="tool-btn" type="button" aria-pressed="true">Sound On</button>
-            <button id="shuffle-btn" class="tool-btn" type="button">Shuffle</button>
-        </div>
-
-        <div id="win-message" class="win-screen hidden">
-            <h2>🎉 Star Job! 🎉</h2>
-            <p id="round-summary">You sorted them perfectly!</p>
-            <button id="next-round-btn">Next Round</button>
-            <button id="play-again-btn" class="secondary-btn">Start Over</button>
+            <button id="home-btn" class="tool-btn home-btn" type="button">🏠 Home</button>
+            <button id="hint-btn" class="tool-btn" type="button">💡 Hint</button>
+            <button id="shuffle-btn" class="tool-btn" type="button">🔀 Shuffle</button>
+            <button id="sound-btn" class="tool-btn sound-toggle" type="button" aria-pressed="true">🔊 Sound on</button>
         </div>
     </main>
 
+    <div id="win-overlay" class="overlay win-overlay" role="dialog" aria-modal="true" aria-labelledby="win-title" hidden>
+        <div class="win-card">
+            <div id="win-stars" class="win-stars"></div>
+            <h2 id="win-title">Star job!</h2>
+            <p id="round-summary" class="round-summary"></p>
+            <p id="best-note" class="best-note" hidden></p>
+            <div id="win-recap" class="win-recap" aria-label="Letters you popped"></div>
+            <div class="win-actions">
+                <button id="next-round-btn" class="big-btn" type="button">Next round</button>
+                <button id="win-home-btn" class="tool-btn home-btn" type="button">🏠 Home</button>
+                <button id="play-again-btn" class="tool-btn secondary-btn" type="button">Start over</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="words.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
